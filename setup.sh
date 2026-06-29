@@ -386,7 +386,13 @@ fi
 
 # Install datasets
 if [ "$DATASET" = true ]; then
-    python -c "import omnigibson" || {
+    run_dataset_python() {
+        # Avoid running from BEHAVIOR-1K root: its top-level bddl/ directory shadows
+        # the editable bddl package and makes bddl.__file__ resolve to None.
+        (cd "$WORKDIR/bddl" && python "$@")
+    }
+
+    run_dataset_python -c "import omnigibson" || {
         echo "ERROR: OmniGibson import failed, please make sure you have omnigibson installed before downloading datasets"
         exit 1
     }
@@ -404,19 +410,19 @@ if [ "$DATASET" = true ]; then
     export OMNI_KIT_ACCEPT_EULA=YES
     
     echo "Downloading OmniGibson robot assets..."
-    python -c "from omnigibson.utils.asset_utils import download_omnigibson_robot_assets; download_omnigibson_robot_assets()" || {
+    run_dataset_python -c "from omnigibson.utils.asset_utils import download_omnigibson_robot_assets; download_omnigibson_robot_assets()" || {
         echo "ERROR: OmniGibson robot assets installation failed"
         exit 1
     }
 
     echo "Downloading BEHAVIOR-1K assets..."
-    python -c "from omnigibson.utils.asset_utils import download_behavior_1k_assets; download_behavior_1k_assets(accept_license=${DATASET_ACCEPT_FLAG})" || {
+    run_dataset_python -c "from omnigibson.utils.asset_utils import download_behavior_1k_assets; download_behavior_1k_assets(accept_license=${DATASET_ACCEPT_FLAG})" || {
         echo "ERROR: Dataset installation failed"
         exit 1
     }
 
     echo "Downloading 2025 BEHAVIOR Challenge Task Instances..."
-    python -c "from omnigibson.utils.asset_utils import download_2025_challenge_task_instances; download_2025_challenge_task_instances()" || {
+    run_dataset_python -c "from omnigibson.utils.asset_utils import download_2025_challenge_task_instances; download_2025_challenge_task_instances()" || {
         echo "ERROR: 2025 BEHAVIOR Challenge Task Instances installation failed"
         exit 1
     }
